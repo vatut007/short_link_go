@@ -16,12 +16,13 @@ type compressWriter struct {
 	w           http.ResponseWriter
 	zw          *gzip.Writer
 	wroteHeader bool
+	compress    bool
 }
 
 func NewCompressWriter(w http.ResponseWriter) *compressWriter {
 	return &compressWriter{
 		w:  w,
-		zw: gzip.NewWriter(w),
+		zw: nil,
 	}
 }
 
@@ -30,8 +31,10 @@ func (c *compressWriter) Header() http.Header {
 }
 
 func (c *compressWriter) Write(p []byte) (int, error) {
-	c.wroteHeader = true
 	if c.zw != nil {
+		if c.compress && c.zw == nil {
+			c.zw = gzip.NewWriter(c.w)
+		}
 		return c.zw.Write(p)
 	} else {
 		return c.w.Write(p)
@@ -42,12 +45,14 @@ func (c *compressWriter) WriteHeader(statusCode int) {
 	if c.wroteHeader {
 		return
 	}
+	c.wroteHeader = true
 	contentType := c.w.Header().Get("Content-Type")
 	mediaType, _, err := mime.ParseMediaType(contentType)
 	if err != nil {
-		return
+		c.zw = nil
 	}
 	if slices.Contains(allowedContentType, mediaType) {
+		c.compress = true
 		c.w.Header().Set("Content-Encoding", "gzip")
 
 	} else {
