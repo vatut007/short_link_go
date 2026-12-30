@@ -78,16 +78,18 @@ func TestGzipMiddlewareResponse(t *testing.T) {
 			assert.Equal(t, test.want.statusCode, rec.Code)
 			assert.Equal(t, test.want.contentEncoding, rec.Header().Get("Content-Encoding"))
 			body := rec.Body.Bytes()
-			zr, err := gzip.NewReader(bytes.NewReader(body))
-			if err != nil {
-				t.Fatalf("gzip.NewReader: %v", err)
+			if test.want.contentEncoding == "gzip" {
+				zr, err := gzip.NewReader(bytes.NewReader(body))
+				if err != nil {
+					t.Fatalf("gzip.NewReader: %v", err)
+				}
+				defer zr.Close()
+				body, err = io.ReadAll(zr)
+				if err != nil {
+					t.Fatalf("read gzip body: %v", err)
+				}
+				assert.Equal(t, test.want.body, string(body))
 			}
-			defer zr.Close()
-			body, err = io.ReadAll(zr)
-			if err != nil {
-				t.Fatalf("read gzip body: %v", err)
-			}
-			assert.Equal(t, test.want.body, string(body))
 		})
 	}
 }

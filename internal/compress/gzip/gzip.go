@@ -3,6 +3,7 @@ package gzip
 import (
 	"compress/gzip"
 	"io"
+	"mime"
 	"net/http"
 	"slices"
 )
@@ -29,14 +30,24 @@ func (c *compressWriter) Header() http.Header {
 }
 
 func (c *compressWriter) Write(p []byte) (int, error) {
-	return c.zw.Write(p)
+	c.wroteHeader = true
+	if c.zw != nil {
+		return c.zw.Write(p)
+	} else {
+		return c.w.Write(p)
+	}
+
 }
 func (c *compressWriter) WriteHeader(statusCode int) {
 	if c.wroteHeader {
 		return
 	}
 	contentType := c.w.Header().Get("Content-Type")
-	if slices.Contains(allowedContentType, contentType) {
+	mediaType, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return
+	}
+	if slices.Contains(allowedContentType, mediaType) {
 		c.w.Header().Set("Content-Encoding", "gzip")
 
 	} else {
