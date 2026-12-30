@@ -31,8 +31,8 @@ func (c *compressWriter) Header() http.Header {
 }
 
 func (c *compressWriter) Write(p []byte) (int, error) {
-	if c.zw != nil {
-		if c.compress && c.zw == nil {
+	if c.compress {
+		if c.zw == nil {
 			c.zw = gzip.NewWriter(c.w)
 		}
 		return c.zw.Write(p)
