@@ -4,13 +4,17 @@ import (
 	"compress/gzip"
 	"io"
 	"net/http"
+	"slices"
 )
 
 // compressWriter реализует интерфейс http.ResponseWriter и позволяет прозрачно для сервера
 // сжимать передаваемые данные и выставлять правильные HTTP-заголовки
+var allowedContentType = []string{"application/json", "text/html"}
+
 type compressWriter struct {
-	w  http.ResponseWriter
-	zw *gzip.Writer
+	w           http.ResponseWriter
+	zw          *gzip.Writer
+	wroteHeader bool
 }
 
 func NewCompressWriter(w http.ResponseWriter) *compressWriter {
@@ -28,13 +32,23 @@ func (c *compressWriter) Write(p []byte) (int, error) {
 	return c.zw.Write(p)
 }
 func (c *compressWriter) WriteHeader(statusCode int) {
-	if statusCode < 300 {
-		c.w.Header().Set("Content-Encoding", "gzip")
-		c.w.WriteHeader(statusCode)
+	if c.wroteHeader {
+		return
 	}
+	contentType := c.w.Header().Get("Content-Type")
+	if slices.Contains(allowedContentType, contentType) {
+		c.w.Header().Set("Content-Encoding", "gzip")
+
+	} else {
+		c.zw = nil
+	}
+	c.w.WriteHeader(statusCode)
 }
 func (c *compressWriter) Close() error {
-	return c.zw.Close()
+	if c.zw != nil {
+		return c.zw.Close()
+	}
+	return nil
 }
 
 // compressReader реализует интерфейс io.ReadCloser и позволяет прозрачно для сервера
