@@ -10,9 +10,9 @@ import (
 func GzipMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ow := w
-		accept_encoding := r.Header.Get("Accept-Encoding")
-		isSupportGzip := strings.Contains(accept_encoding, "gzip")
-		if isSupportGzip {
+		acceptEncoding := r.Header.Get("Accept-Encoding")
+		supportsGzip := strings.Contains(acceptEncoding, "gzip")
+		if supportsGzip {
 			cw := gzip.NewCompressWriter(w)
 			ow = cw
 			defer cw.Close()
