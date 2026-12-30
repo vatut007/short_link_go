@@ -12,8 +12,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/vatut007/short_link_increment7/cmd/shortener/config"
-	"github.com/vatut007/short_link_increment7/dto"
+	"github.com/vatut007/short_link_go/cmd/shortener/config"
+	"github.com/vatut007/short_link_go/dto"
 )
 
 func Test_create_handlers(t *testing.T) {

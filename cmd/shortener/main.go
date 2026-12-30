@@ -4,8 +4,8 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/vatut007/short_link_increment7/cmd/shortener/config"
-	"github.com/vatut007/short_link_increment7/handlers"
+	"github.com/vatut007/short_link_go/cmd/shortener/config"
+	"github.com/vatut007/short_link_go/handlers"
 )
 
 func main() {

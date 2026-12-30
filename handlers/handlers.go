@@ -4,9 +4,9 @@ import (
 	"mime"
 	"net/http"
 
-	"github.com/vatut007/short_link_increment7/dto"
-	"github.com/vatut007/short_link_increment7/service"
-	"github.com/vatut007/short_link_increment7/store"
+	"github.com/vatut007/short_link_go/dto"
+	"github.com/vatut007/short_link_go/service"
+	"github.com/vatut007/short_link_go/store"
 
 	"github.com/go-chi/chi/v5"
 )

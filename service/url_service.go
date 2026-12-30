@@ -5,9 +5,9 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/vatut007/short_link_increment7/cmd/shortener/config"
-	"github.com/vatut007/short_link_increment7/store"
-	"github.com/vatut007/short_link_increment7/utils"
+	"github.com/vatut007/short_link_go/cmd/shortener/config"
+	"github.com/vatut007/short_link_go/store"
+	"github.com/vatut007/short_link_go/utils"
 )
 
 type UrlService struct {

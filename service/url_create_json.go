@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/vatut007/short_link_increment7/dto"
+	"github.com/vatut007/short_link_go/dto"
 )
 
 type UrlCreateJson struct {
